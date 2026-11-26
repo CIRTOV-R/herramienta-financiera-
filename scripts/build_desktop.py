@@ -195,6 +195,26 @@ def _write_version(artifact: Path, version: str) -> None:
     target.write_text(f"{APP_NAME}\n{version}\n")
 
 
+def _codesign_macos(artifact: Path) -> None:
+    subprocess.run(["xattr", "-cr", str(artifact)], check=False)
+    main_exe = artifact / "Contents" / "MacOS" / APP_NAME
+    commands: list[list[str | Path]] = []
+    if main_exe.exists():
+        commands.append(["codesign", "--force", "--sign", "-", main_exe])
+    commands.append(["codesign", "--force", "--deep", "--sign", "-", artifact])
+    commands.append(["codesign", "--force", "--sign", "-", artifact])
+    for command in commands:
+        result = subprocess.run(
+            [str(part) for part in command],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+        )
+        if result.returncode != 0:
+            detail = result.stderr.strip() or result.stdout.strip()
+            print(f"No se pudo firmar {command[-1]}, se continúa sin esa firma: {detail}")
+
+
 def build(args: argparse.Namespace) -> Path:
     if importlib.util.find_spec("PyInstaller") is None:
         raise RuntimeError("Instala PyInstaller: pip install -r requirements-packaging.txt")
@@ -261,7 +281,7 @@ def build(args: argparse.Namespace) -> Path:
     _write_launcher(artifact)
     _write_version(artifact, version)
     if sys.platform == "darwin":
-        _run(["codesign", "--force", "--deep", "--sign", "-", artifact])
+        _codesign_macos(artifact)
     return artifact
 
 

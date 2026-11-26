@@ -1300,7 +1300,7 @@ Empaquetado de escritorio:
 .venv/bin/python scripts/build_desktop.py
 ```
 
-El script detecta Tesseract y `tessdata` en el sistema, los copia dentro del paquete y genera `dist/HerramientaFinanciera-1.0.0-<so>.zip`. En Linux el artefacto es un ejecutable directo con `Iniciar.sh`; en macOS un `.app`; en Windows un `.exe` con `Iniciar.bat`. Los binarios de Windows y macOS deben generarse en runners de esos sistemas; el workflow `.github/workflows/build.yml` hace la matriz completa.
+El script detecta Tesseract y `tessdata` en el sistema, los copia dentro del paquete y genera `dist/HerramientaFinanciera-1.0.0-<so>.zip`. En Linux el artefacto es un ejecutable directo con `Iniciar.sh`; en macOS un `.app`; en Windows un `.exe` con `Iniciar.bat`. En macOS la firma ad-hoc es best-effort y no falla el build; si Gatekeeper bloquea la app descargada, se abre con clic derecho → Abrir o se quita `com.apple.quarantine`. Los binarios de Windows y macOS deben generarse en runners de esos sistemas; el workflow `.github/workflows/build.yml` hace la matriz completa.
 
 Verificar base de datos:
 

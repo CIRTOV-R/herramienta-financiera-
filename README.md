@@ -17,7 +17,7 @@ Herramienta financiera local (escritorio) y profesional para una empresa de corr
 Los paquetes de escritorio incluyen Python, SQLite embebida y Tesseract OCR. El usuario final no necesita instalar PostgreSQL, Python ni Tesseract.
 
 - **Windows**: extraer el ZIP y hacer doble clic en `Iniciar.bat` o `HerramientaFinanciera.exe`.
-- **macOS**: extraer el ZIP, arrastrar `HerramientaFinanciera.app` a Aplicaciones y abrirla.
+- **macOS**: extraer el ZIP, arrastrar `HerramientaFinanciera.app` a Aplicaciones y abrirla. Si macOS la bloquea por venir de internet, haz clic derecho → **Abrir**, o ejecuta `xattr -d com.apple.quarantine HerramientaFinanciera.app`.
 - **Linux**: extraer el ZIP, dar permiso de ejecución a `Iniciar.sh` y abrirlo.
 
 Los datos se crean automáticamente en el directorio de usuario de la aplicación. Se puede cambiar la ubicación con `APP_DATA_DIR` o `DB_PATH` antes de iniciar.
