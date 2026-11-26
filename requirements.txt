@@ -1,0 +1,25 @@
+# Core GUI
+customtkinter>=5.2.2
+Pillow>=10.2.0
+
+# Database
+SQLAlchemy>=2.0.30
+psycopg2-binary>=2.9.9
+alembic>=1.13.1
+
+# OCR and Image Processing
+pytesseract>=0.3.10
+opencv-python>=4.9.0.80
+numpy>=1.26.4
+
+# Utilities
+python-dotenv>=1.0.1
+pandas>=2.2.2
+python-dateutil>=2.9.0.post0
+reportlab>=4.1.0
+
+# Development
+pytest>=8.1.1
+black>=24.4.2
+flake8>=7.0.0
+mypy>=1.10.0
