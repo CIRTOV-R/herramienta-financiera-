@@ -190,9 +190,37 @@ def _write_launcher(artifact: Path) -> None:
 
 
 def _write_version(artifact: Path, version: str) -> None:
-    target = artifact / "Resources" / "VERSION.txt" if artifact.suffix == ".app" else artifact / "VERSION.txt"
+    target = (
+        artifact / "Contents" / "Resources" / "VERSION.txt"
+        if artifact.suffix == ".app"
+        else artifact / "VERSION.txt"
+    )
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(f"{APP_NAME}\n{version}\n")
+
+
+def _fix_macos_cv2_bundle(artifact: Path) -> None:
+    try:
+        import cv2
+    except ImportError as exc:
+        print(f"No se pudo preparar cv2 para macOS: {exc}")
+        return
+    source = Path(cv2.__file__).resolve().parent
+    roots = [
+        artifact / "Contents" / "Resources" / "cv2",
+        artifact / "Contents" / "Frameworks" / "cv2",
+    ]
+    for root in roots:
+        if not root.exists() and not root.is_symlink():
+            continue
+        for item in source.iterdir():
+            if item.name == "__pycache__":
+                continue
+            target = root / item.name
+            if item.is_dir():
+                shutil.copytree(item, target, dirs_exist_ok=True)
+            else:
+                shutil.copy2(item, target)
 
 
 def _codesign_macos(artifact: Path) -> None:
@@ -281,6 +309,7 @@ def build(args: argparse.Namespace) -> Path:
     _write_launcher(artifact)
     _write_version(artifact, version)
     if sys.platform == "darwin":
+        _fix_macos_cv2_bundle(artifact)
         _codesign_macos(artifact)
     return artifact
 

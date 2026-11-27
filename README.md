@@ -125,7 +125,7 @@ El script copia Tesseract y sus datos de idioma dentro del paquete, genera `dist
 ./dist/HerramientaFinanciera/HerramientaFinanciera --selftest
 ```
 
-Windows y macOS deben empaquetarse en un equipo de ese sistema. El workflow `.github/workflows/build.yml` genera los tres artefactos en runners de GitHub Actions.
+Windows y macOS deben empaquetarse en un equipo de ese sistema. El workflow `.github/workflows/build.yml` genera los tres artefactos en runners de GitHub Actions. En macOS el build copia el paquete `cv2` completo dentro de la `.app` para evitar el error `recursion is detected during loading of "cv2" binary extensions`.
 
 ## Estructura del Proyecto
 
