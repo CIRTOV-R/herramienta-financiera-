@@ -206,21 +206,32 @@ def _fix_macos_cv2_bundle(artifact: Path) -> None:
         print(f"No se pudo preparar cv2 para macOS: {exc}")
         return
     source = Path(cv2.__file__).resolve().parent
-    roots = [
-        artifact / "Contents" / "Resources" / "cv2",
-        artifact / "Contents" / "Frameworks" / "cv2",
-    ]
-    for root in roots:
-        if not root.exists() and not root.is_symlink():
-            continue
-        for item in source.iterdir():
-            if item.name == "__pycache__":
-                continue
-            target = root / item.name
-            if item.is_dir():
-                shutil.copytree(item, target, dirs_exist_ok=True)
+    resources = artifact / "Contents" / "Resources" / "cv2"
+    frameworks = artifact / "Contents" / "Frameworks" / "cv2"
+
+    def remove(path: Path) -> None:
+        if path.is_symlink() or path.exists():
+            if path.is_dir() and not path.is_symlink():
+                shutil.rmtree(path)
             else:
-                shutil.copy2(item, target)
+                path.unlink()
+
+    remove(resources)
+    remove(frameworks)
+    frameworks.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copytree(source, frameworks, ignore=shutil.ignore_patterns("__pycache__"))
+
+    config_content = (
+        "import os\n"
+        "BINARIES_PATHS = [os.path.dirname(os.path.abspath(__file__))]\n"
+        "PYTHON_EXTENSIONS_PATHS = [os.path.dirname(os.path.abspath(__file__))]\n"
+    )
+    configs = [frameworks / "config.py", *sorted(frameworks.glob("config-*.py"))]
+    for config_path in configs:
+        config_path.write_text(config_content, encoding="utf-8")
+
+    resources.parent.mkdir(parents=True, exist_ok=True)
+    resources.symlink_to("../Frameworks/cv2", target_is_directory=True)
 
 
 def _codesign_macos(artifact: Path) -> None:
@@ -276,6 +287,7 @@ def build(args: argparse.Namespace) -> Path:
         "reportlab",
         "--collect-submodules",
         "reportlab",
+        "--collect-all=cv2",
         "--hidden-import",
         "PIL._tkinter_finder",
         "--hidden-import",
